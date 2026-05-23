@@ -1,0 +1,169 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Login / Registro</title>
+  <link href='https://unpkg.com/boxicons@2.1.4/css/boxicons.min.css' rel='stylesheet'>
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=Poppins&display=swap');
+
+    * { margin:0; padding:0; box-sizing:border-box; font-family:'Poppins', sans-serif; }
+    body { display:flex; justify-content:center; align-items:center; min-height:100vh; background:linear-gradient(to right,#f0f0f0,#d9d9d9); }
+    
+    .container { background-color:white; padding:40px; border-radius:20px; box-shadow:0 8px 20px rgba(0,0,0,0.2); width:350px; text-align:center; }
+    h1 { font-size:30px; margin-bottom:20px; }
+
+    .input-box { position:relative; margin:15px 0; }
+    .input-box input { width:100%; padding:12px 45px 12px 15px; border:1px solid #ccc; border-radius:12px; font-size:16px; transition:0.3s; }
+    .input-box i { position:absolute; right:15px; top:50%; transform:translateY(-50%); font-size:20px; color:#aaa; }
+    input:focus { outline:none; border-color:#007BFF; box-shadow:0 0 5px #007BFF; }
+
+    .remember-forgot { display:flex; justify-content:space-between; margin-bottom:20px; }
+    .remember-forgot a { text-decoration:none; color:black; }
+    .remember-forgot a:hover { text-decoration:underline; }
+
+    button.botao-entrar { width:100%; padding:12px; font-size:16px; border:none; border-radius:12px; background-color:black; color:white; cursor:pointer; transition:background 0.3s, transform 0.2s, box-shadow 0.2s; }
+    button.botao-entrar:hover { background-color:#007BFF; color:white; transform:scale(1.05); box-shadow:0 5px 15px rgba(0,0,0,0.3); }
+
+    /* Mensagem colorida e visível */
+    .msg { height:24px; font-weight:bold; opacity:0; margin-bottom:10px; transition: opacity 0.3s; font-size:16px; }
+    .msg.show { opacity:1; }
+
+    /* Abas */
+    .tabs { display:flex; justify-content:center; margin-bottom:20px; }
+    .tab-link { padding:10px 20px; cursor:pointer; border:none; border-bottom:2px solid transparent; background:transparent; font-weight:bold; transition:0.3s; }
+    .tab-link.active { border-bottom:2px solid #007BFF; color:#007BFF; }
+    .tab-link:hover { color:#0056b3; }
+
+    @media(max-width:768px){ .container { width:90%; padding:30px; } input, button { font-size:18px; padding:14px; } }
+  </style>
+</head>
+<body>
+
+<main class="container">
+
+  <!-- Abas -->
+  <div class="tabs">
+    <button class="tab-link active" onclick="openTab('login')">Login</button>
+    <button class="tab-link" onclick="openTab('register')">Registro</button>
+  </div>
+
+  <!-- Login -->
+  <div id="login" class="tab-content" style="display:block;">
+    <form onsubmit="event.preventDefault(); login();">
+      <h1>Login</h1>
+      <div id="msg" class="msg"></div>
+
+      <div class="input-box">
+        <input id="email" placeholder="Email" type="email" required>
+        <i class="bx bxs-user"></i>
+      </div>
+
+      <div class="input-box">
+        <input id="senha" placeholder="Senha" type="password" required>
+        <i class="bx bxs-lock-alt"></i>
+      </div>
+
+      <div class="remember-forgot">
+        <label><input type="checkbox"> Lembrar senha</label>
+        <a href="#">Esqueci minha senha</a>
+      </div>
+
+      <button type="submit" class="botao-entrar">Entrar</button>
+    </form>
+  </div>
+
+  <!-- Registro -->
+  <div id="register" class="tab-content" style="display:none;">
+    <form onsubmit="event.preventDefault(); register();">
+      <h1>Registrar-se</h1>
+      <div id="msg-register" class="msg"></div>
+
+      <div class="input-box">
+        <input id="reg-email" placeholder="Email" type="email" required>
+        <i class="bx bxs-user"></i>
+      </div>
+
+      <div class="input-box">
+        <input id="reg-senha" placeholder="Senha" type="password" required>
+        <i class="bx bxs-lock-alt"></i>
+      </div>
+
+      <button type="submit" class="botao-entrar">Registrar</button>
+    </form>
+  </div>
+
+</main>
+
+<!-- Firebase SDKs -->
+<script type="module">
+  // Substitua com suas chaves do Firebase
+  const firebaseConfig = {
+    apiKey: "AIzaSyB5_2s2NjdtRBP8rFViXaBFpIAY1aR1QP4",
+  authDomain: "tela-login-2e67c.firebaseapp.com",
+  databaseURL: "https://tela-login-2e67c-default-rtdb.firebaseio.com",
+  projectId: "tela-login-2e67c",
+  storageBucket: "tela-login-2e67c.firebasestorage.app",
+  messagingSenderId: "232276113938",
+  appId: "1:232276113938:web:c7e3ccdbacf4a0745736cb",
+  measurementId: "G-2B4JLFFX9D"
+  };
+
+  import { initializeApp } from "https://www.gstatic.com/firebasejs/10.1.0/firebase-app.js";
+  import { getAuth, createUserWithEmailAndPassword, signInWithEmailAndPassword } from "https://www.gstatic.com/firebasejs/10.1.0/firebase-auth.js";
+
+  const app = initializeApp(firebaseConfig);
+  const auth = getAuth(app);
+
+  // Função de login
+  window.login = async function() {
+    const email = document.getElementById("email").value;
+    const senha = document.getElementById("senha").value;
+    const msg = document.getElementById("msg");
+
+    try {
+      await signInWithEmailAndPassword(auth, email, senha);
+      msg.innerText = "Login bem-sucedido!";
+      msg.style.color = "green";
+    } catch (error) {
+      msg.innerText = "Conta não registrada ou senha incorreta";
+      msg.style.color = "red";
+    }
+
+    msg.classList.add("show");
+    setTimeout(() => msg.classList.remove("show"), 2500);
+  }
+
+  // Função de registro
+  window.register = async function() {
+    const email = document.getElementById("reg-email").value;
+    const senha = document.getElementById("reg-senha").value;
+    const msg = document.getElementById("msg-register");
+
+    try {
+      await createUserWithEmailAndPassword(auth, email, senha);
+      msg.innerText = "Conta criada com sucesso!";
+      msg.style.color = "green";
+    } catch (error) {
+      msg.innerText = error.message;
+      msg.style.color = "red";
+    }
+
+    msg.classList.add("show");
+    setTimeout(() => msg.classList.remove("show"), 2500);
+  }
+
+  // Abas
+  window.openTab = function(tabName) {
+    const contents = document.querySelectorAll('.tab-content');
+    const tabs = document.querySelectorAll('.tab-link');
+    contents.forEach(c => c.style.display = 'none');
+    tabs.forEach(t => t.classList.remove('active'));
+    document.getElementById(tabName).style.display = 'block';
+    event.currentTarget.classList.add('active');
+  }
+</script>
+
+</body>
+</html>
